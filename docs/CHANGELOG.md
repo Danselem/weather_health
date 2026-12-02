@@ -8,6 +8,8 @@
 - Documented why synthetic data is deliberate: it makes drift injectable.
 - Replaced the "find a real clinical dataset" roadmap item with ILI surveillance
   forecasting scored against a seasonal-naive baseline.
+- Retired the live GCP demo after evidence capture. Docs now point at the
+  screenshots and walkthrough instead of a URL that no longer resolves.
 
 ## 1.0.1 — Monitoring guardrails and evidence
 

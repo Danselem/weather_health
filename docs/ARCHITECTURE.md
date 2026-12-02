@@ -46,11 +46,11 @@ flowchart TB
 | FastAPI | Prediction, feedback, health, readiness, version, stats |
 | PostgreSQL/SQLite | Prediction log, feedback labels, monitoring/performance metrics |
 | Evidently | Drift tests against a pinned reference window |
-| `/monitoring` + Grafana | Live in-app metrics; Grafana remains the local compose dashboard |
+| `/monitoring` + Grafana | In-app metrics; Grafana remains the local compose dashboard |
 | GitHub Actions | Quality, data/model gates, Docker smoke, deploy, retrain |
-| Terraform | **Live:** GCP Cloud Run, Cloud SQL, Secret Manager, Cloud Scheduler; **reference:** AWS ECS |
+| Terraform | **GCP (deployed, then retired):** Cloud Run, Cloud SQL, Secret Manager, Cloud Scheduler; **reference:** AWS ECS |
 
-## GCP live topology
+## GCP deployment topology (retired)
 
 ```mermaid
 flowchart LR
@@ -70,7 +70,7 @@ flowchart LR
 AWS ECS/Fargate, ALB, private subnets, Secrets Manager, ECR, S3, and
 S3/DynamoDB state are defined in `infra-aws/`. They are validated by Terraform
 and Checkov but **not deployed**. Treat them as an optional IaC reference, not
-the live system.
+the deployed system, which has since been torn down.
 
 ## Data and model contract
 

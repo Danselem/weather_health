@@ -4,15 +4,15 @@
 
 | Asset | Evidence |
 |---|---|
-| [`demo.mp4`](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4) | Full 6-minute live walkthrough (release asset) |
+| [`demo.mp4`](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4) | Full 6-minute walkthrough of the deployed demo (release asset) |
 
-## Live product
+## Deployed product (retired)
 
 | Image | Evidence |
 |---|---|
-| [`demo-predict.png`](../images/demo-predict.png) | Live `/demo` prediction with confidence and top-k |
+| [`demo-predict.png`](../images/demo-predict.png) | `/demo` prediction with confidence and top-k |
 | [`demo-feedback.png`](../images/demo-feedback.png) | Feedback capture with the request ID |
-| [`monitoring.png`](../images/monitoring.png) | Live `/monitoring`: status, window, rows, coverage |
+| [`monitoring.png`](../images/monitoring.png) | `/monitoring`: status, window, rows, coverage |
 | [`monitoring-json.png`](../images/monitoring-json.png) | `/monitoring.json` machine-readable summary |
 | [`swagger.png`](../images/swagger.png) | Swagger with the prefilled prediction example |
 | [`swagger2.png`](../images/swagger2.png) | Alternate Swagger view |
@@ -38,7 +38,7 @@ These are tracked snapshots copied from the DVC report outputs by
 | [`cloudsql.png`](../images/cloudsql.png) | Cloud SQL backups and deletion protection |
 | [`monitoring-job.png`](../images/monitoring-job.png) | Cloud Run Job execution history |
 | [`scheduler.png`](../images/scheduler.png) | Daily 06:00 UTC scheduler |
-| [`terraform-plan.png`](../images/terraform-plan.png) | `terraform plan`: no changes against the live stack |
+| [`terraform-plan.png`](../images/terraform-plan.png) | `terraform plan`: no changes against the deployed stack |
 | [`drift-alert.png`](../images/drift-alert.png) | Cloud Monitoring drift alert notification |
 | [`ci-green.png`](../images/ci-green.png) | GitHub Actions all green |
 | [`mlflow.png`](../images/mlflow.png) | MLflow experiments / registry |
@@ -47,7 +47,7 @@ These are tracked snapshots copied from the DVC report outputs by
 ## Local-only monitoring
 
 The local compose stack still uses Grafana and Adminer. Those screenshots are
-kept for the local monitoring runbook but are not part of the live GCP story:
+kept for the local monitoring runbook but are not part of the deployed GCP story:
 
 - `images/grafana.png`
 - `images/adminer.png`
@@ -55,7 +55,7 @@ kept for the local monitoring runbook but are not part of the live GCP story:
 
 ## Notes
 
-- The live demo is GCP Cloud Run + Cloud SQL.
+- The demo ran on GCP Cloud Run + Cloud SQL and has since been torn down.
 - AWS ECS Terraform is an optional reference stack and is not deployed.
 - Do not commit screenshots containing secrets, tokens, database URLs, billing
   details, or personal email addresses.

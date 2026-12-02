@@ -10,7 +10,7 @@ This is the story of rebuilding the project from a collection of scripts into a
 reproducible, monitored MLOps system: what the numbers actually say, what broke,
 how I fixed it, and what I would do next.
 
-**Live demo:** [Demo UI](https://weather-health-587752925399.us-central1.run.app/demo) · [Swagger UI](https://weather-health-587752925399.us-central1.run.app/docs) · [Health](https://weather-health-587752925399.us-central1.run.app/health)
+**Deployment:** Cloud Run + Cloud SQL, retired after the evidence was captured · [walkthrough](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4)
 
 ---
 
@@ -21,7 +21,7 @@ how I fixed it, and what I would do next.
 | Task | 11-class disease classification from weather and symptom features |
 | Honest conclusion | The model learns symptoms, not weather; 0.98 accuracy measures dataset construction |
 | What is actually being demonstrated | A drift gate that separates drift from thin data, a retrain loop that cannot auto-deploy, and a reproducible delivery path |
-| Live demo | [Demo UI](https://weather-health-587752925399.us-central1.run.app/demo) |
+| Deployment | Cloud Run + Cloud SQL, retired after evidence capture |
 
 ### Ceiling, not achievement
 
@@ -339,7 +339,7 @@ new champion. A human still decides when to deploy.
 ## Local performance check
 
 I ran a short Locust test against a warmed local API with rate limiting disabled:
-317 requests in 20 seconds, **16.1 req/s**, **0 failures**, and **p50 / p95 / p99 = 13 / 27 / 38 ms**. The first cold-start request was much slower, which is why the benchmark uses a warmed server. The live demo is rate-limited, so it is not a fair latency benchmark target.
+317 requests in 20 seconds, **16.1 req/s**, **0 failures**, and **p50 / p95 / p99 = 13 / 27 / 38 ms**. The first cold-start request was much slower, which is why the benchmark uses a warmed server. The deployed demo was rate-limited, so it was not a fair latency benchmark target.
 
 ## CI/CD and infrastructure
 
@@ -358,11 +358,11 @@ Deployment is manual and environment-gated. It fetches
 registers a new ECS task definition, updates the service, and smoke-tests the
 ALB.
 
-For the public demo I deployed the same image to Cloud Run in
-`us-central1`. The image is built for `linux/amd64`, Cloud Run is capped at five
-instances, and prediction logs persist in a Cloud SQL Postgres instance through
-the Cloud Run connector. The live endpoint and Swagger UI are linked at the top
-of this post.
+For the public demo I deployed the same image to Cloud Run in `us-central1`.
+The image is built for `linux/amd64`, Cloud Run was capped at five instances, and
+prediction logs persisted in a Cloud SQL Postgres instance through the Cloud Run
+connector. The stack was screenshotted and recorded, then destroyed to stop
+billing — the evidence is in this post and the linked walkthrough.
 
 The AWS stack uses private ECS subnets behind a NAT gateway, an ALB in public
 subnets, Secrets Manager for the database password, remote S3/DynamoDB state,
@@ -443,7 +443,7 @@ Key artifacts:
 ## Links
 
 - Repository: https://github.com/Danselem/weather_health
-- Live API: https://weather-health-587752925399.us-central1.run.app/docs
+- Walkthrough: https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4
 - Experiments: https://dagshub.com/Danselem/weather_health/experiments
 - CI: https://github.com/Danselem/weather_health/actions
 

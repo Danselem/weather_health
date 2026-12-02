@@ -1,7 +1,7 @@
 # Weather-Health MLOps
 
 [![CI](https://github.com/Danselem/weather_health/actions/workflows/ci.yml/badge.svg)](https://github.com/Danselem/weather_health/actions/workflows/ci.yml)
-[![Live API](https://img.shields.io/badge/live%20API-Cloud%20Run-4285F4)](https://weather-health-587752925399.us-central1.run.app/docs)
+[![Deployment](https://img.shields.io/badge/Cloud%20Run-deployed%20%26%20retired-9AA0A6)](#deployed-demo-retired)
 [![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -15,11 +15,15 @@ The task is 11-class weather/symptom disease classification. The model is a
 measures dataset construction, not modelling skill. The loop around the model
 is the artifact. Jump to [The model is a stand-in](#the-model-is-a-stand-in).
 
-**Live demo:** [Demo UI](https://weather-health-587752925399.us-central1.run.app/demo) · [Swagger](https://weather-health-587752925399.us-central1.run.app/docs)
+**Deployment:** Cloud Run + Cloud SQL, deployed and later retired. See
+[Deployed demo](#deployed-demo-retired) for the record and
+[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) for the evidence.
 
-The live service writes predictions to a managed Cloud SQL Postgres instance
-through the Cloud Run Cloud SQL connector. Cloud Run is capped at five
-instances; monitoring can read the same store.
+**Walkthrough:** [demo.mp4](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4)
+
+The deployment ran a Cloud Run service writing predictions to a managed Cloud
+SQL Postgres instance through the Cloud Run Cloud SQL connector, capped at five
+instances, with a daily Cloud Run Job reading the same store.
 
 **Author:** Daniel Egbo ([@Danselem](https://github.com/Danselem))
 
@@ -100,16 +104,16 @@ flowchart LR
     Retrain --> MLflow
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the GCP live topology,
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the GCP deployment topology,
 the optional AWS reference stack, and design decisions.
 
 ---
 
 ## Screenshots
 
-| Live prediction | Live monitoring |
+| Prediction (deployed demo) | Monitoring (deployed demo) |
 |---|---|
-| <img src="images/demo-predict.png" width="480" alt="Live prediction demo"> | <img src="images/monitoring.png" width="480" alt="Live monitoring dashboard"> |
+| <img src="images/demo-predict.png" width="480" alt="Prediction demo"> | <img src="images/monitoring.png" width="480" alt="Monitoring dashboard"> |
 
 | Cloud Run service | Cloud SQL |
 |---|---|
@@ -127,29 +131,39 @@ See [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) for the full evidence index.
 
 ---
 
-## Live demo
+## Deployed demo (retired)
 
-**Walkthrough:** [demo.mp4](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4)
+The system ran on GCP: a Cloud Run service, a Cloud SQL Postgres instance, a
+Secret Manager entry for the connection string, an Artifact Registry repository,
+and a daily Cloud Run Job triggered by Cloud Scheduler at 06:00 UTC. The
+infrastructure was Terraform-managed with state in GCS.
 
-- **Demo UI:** https://weather-health-587752925399.us-central1.run.app/demo
-- **Monitoring:** https://weather-health-587752925399.us-central1.run.app/monitoring
-- **Swagger:** https://weather-health-587752925399.us-central1.run.app/docs
-- **Health:** https://weather-health-587752925399.us-central1.run.app/health
-- **Prediction:** `POST /predict`
+It was deployed to exercise the full loop under real network conditions, then
+recorded, screenshotted, and torn down with `make gcp-destroy CONFIRM=gcp-demo`
+to stop billing. **Nothing is live now.**
+
+Evidence:
+
+- Screenshots: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
+- Walkthrough: [demo.mp4](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4)
+
+To reproduce it in your own project:
 
 ```bash
-curl -s -X POST https://weather-health-587752925399.us-central1.run.app/predict \
-  -H 'Content-Type: application/json' --data @sample_input.json
+make gcp-bootstrap        # Cloud SQL, secret, runtime SA, registry
+make gcp-harden           # backups, deletion protection, budget alert
+make gcp-deploy           # build amd64 image, deploy to Cloud Run
+make gcp-monitoring-deploy
+make gcp-seed             # give the monitoring window labelled rows
+make gcp-status
 ```
 
-The deployed model reports MLflow version `1` at `/version`. `/predict` and
-`/feedback` are rate-limited (60 req/min per instance/IP); set `API_KEY` to
-require `X-API-Key` on those endpoints.
-Cloud Run is capped at five instances and writes predictions to Cloud SQL
-Postgres. Uptime and drift alerts are configured through Cloud Monitoring email
-channels. The compose stack remains the local Grafana dashboard.
+`/predict` and `/feedback` are rate-limited (60 req/min per instance/IP); set
+`API_KEY` to require `X-API-Key` on those endpoints. See
+[docs/GCP_DEPLOYMENT.md](docs/GCP_DEPLOYMENT.md) for the full procedure and
+[docs/RUNBOOK.md](docs/RUNBOOK.md) for operations.
 
-### Live GCP operations
+### GCP operations
 
 ```bash
 make gcp-bootstrap   # recreate Cloud SQL, secret, runtime SA, registry after teardown
@@ -217,11 +231,11 @@ make observe                  # compare logged predictions with the reference
 | Serving | FastAPI, Docker, `/health`, `/ready`, `/version`, `/predict` |
 | Observability | Prediction logging, `/feedback`, `/stats`, confidence + top-k |
 | Drift monitoring | Evidently tests against a pinned reference |
-| Dashboards | Live `/monitoring` page + local Grafana stack |
+| Dashboards | In-app `/monitoring` page + local Grafana stack |
 | Alerting | Cloud Monitoring email uptime/drift alerts; optional webhook |
 | Retraining | Cloud Scheduler monitoring + guarded GitHub retrain workflow |
 | CI/CD | Lint, mypy, coverage, DVC repro, quality gate, Docker smoke, Checkov, Terraform validate |
-| Infrastructure | **Live:** GCP Cloud Run/Cloud SQL/Secret Manager; **reference:** AWS ECS Terraform |
+| Infrastructure | **GCP (deployed, then retired):** Cloud Run/Cloud SQL/Secret Manager; **reference:** AWS ECS Terraform |
 
 ---
 
@@ -232,7 +246,7 @@ weather_health/
 ├── config/                  # Hydra base, env, model, cloud configs
 ├── data/                    # DVC-managed raw/interim/processed data
 ├── infra-aws/               # optional AWS reference stack (not deployed)
-├── infra-gcp/               # live GCP stack + GCS state
+├── infra-gcp/               # GCP stack (retired) + GCS state
 ├── infra/                   # archived legacy MLflow stack
 ├── k8s/                     # local kind manifests
 ├── monitoring/              # compose stack, Grafana, runbook
@@ -268,7 +282,7 @@ RATE_LIMIT_PER_MINUTE=0 uv run uvicorn service.app:app --port 18084
 LOCUST_HOST=http://127.0.0.1:18084 make loadtest
 ```
 
-The live service is rate-limited, so use the local server for a clean latency benchmark.
+The deployed service was rate-limited, so use the local server for a clean latency benchmark.
 
 ## Data and scientific findings
 
@@ -321,8 +335,10 @@ Rollback:
 
 ### Deployment targets
 
-- **GCP Cloud Run (live):** https://weather-health-587752925399.us-central1.run.app/docs
-  - Direct `gcloud` deploy, `linux/amd64` image, Cloud SQL Postgres, `max-instances=5`.
+- **GCP Cloud Run (deployed, then retired):** Cloud Run + Cloud SQL Postgres,
+  `linux/amd64` image, `max-instances=5`. Torn down after the evidence was
+  captured; see [Deployed demo](#deployed-demo-retired).
+  - Reproduce with `make gcp-bootstrap && make gcp-deploy`.
   - See [docs/GCP_DEPLOYMENT.md](docs/GCP_DEPLOYMENT.md).
 - **AWS ECS (IaC):** private subnets, Secrets Manager, remote state, and
   environment-gated deploy workflow. Terraform is validated but not applied.
@@ -355,7 +371,7 @@ Rollback:
   set, so the weather premise is untested by this dataset.
 - Alert delivery is email only; retraining requires optional secrets/webhooks.
 - AWS stack is validated but not applied in this repository.
-- The live GCP demo (Cloud Run + Cloud SQL) incurs cost; run
+- The GCP demo was torn down. If you redeploy it, run
   `make gcp-destroy CONFIRM=gcp-demo` when you are done.
 
 ## Roadmap

@@ -1,16 +1,16 @@
 # GCP Deployment
 
-## Current live demo
+## Demo deployment (retired)
 
 | Item | Value |
 |---|---|
 | Project | `scenic-dynamo-447811-m9` |
 | Region | `us-central1` |
 | Cloud Run service | `weather-health` |
-| URL | https://weather-health-587752925399.us-central1.run.app |
-| Demo UI | https://weather-health-587752925399.us-central1.run.app/demo |
-| Monitoring | https://weather-health-587752925399.us-central1.run.app/monitoring |
-| Swagger | https://weather-health-587752925399.us-central1.run.app/docs |
+| URL | `https://weather-health-<hash>-uc.a.run.app` (retired) |
+| Demo UI | `/demo` |
+| Monitoring | `/monitoring` |
+| Swagger | `/docs` |
 | Image | `us-central1-docker.pkg.dev/scenic-dynamo-447811-m9/weather-health/weather-health:<timestamp>` |
 | Model version | `1` (MLflow) |
 | Database | Cloud SQL Postgres `weather-health-db` |
@@ -20,10 +20,15 @@
 | Scheduler | `weather-health-monitoring-daily` (06:00 UTC) |
 | Terraform state | `gs://scenic-dynamo-447811-m9-tfstate` |
 
-The live service connects to Cloud SQL through the Cloud Run connector and
-stores predictions in the `weatherhealth` database. The database uses a
-`db-f1-micro` instance, is zonal, and has automated backups disabled for the
-demo. Monitor cost and enable backups before treating it as production.
+The service connected to Cloud SQL through the Cloud Run connector and stored
+predictions in the `weatherhealth` database. The instance was `db-f1-micro`,
+zonal, with daily backups at 03:00 UTC, seven retained backups, and deletion
+protection enabled via `make gcp-harden`.
+
+The whole stack was torn down with `make gcp-destroy CONFIRM=gcp-demo` after the
+evidence was captured. Nothing is live. The table above is the record of what
+ran, not a set of links. Recreate it with `make gcp-bootstrap` and
+`make gcp-deploy`.
 
 ## Deploy manually
 
@@ -81,7 +86,7 @@ to run if Cloud SQL, the secret, or the runtime service account is missing.
 Terraform-aware: if state exists it disables SQL deletion protection and runs
 `terraform destroy`; otherwise it falls back to targeted `gcloud` deletes.
 It does not touch `elyra-*` services or unrelated IAM. `gcp-smoke`
-resolves the live URL from Cloud Run, so it keeps working if the service URL
+resolves the service URL from Cloud Run, so it keeps working if the service URL
 changes. `gcp-deploy` reads `MODEL_VERSION` from `models/model_metadata.json`
 when available; set `FETCH_MODEL=1` or use `gcp-deploy-current` to fetch the
 registered champion first.
@@ -89,7 +94,7 @@ registered champion first.
 ## Smoke test
 
 ```bash
-URL=https://weather-health-587752925399.us-central1.run.app
+URL=https://<your-service>-uc.a.run.app   # from: make gcp-status
 curl -s "$URL/health"
 # open "$URL/demo" in a browser
 curl -s "$URL/ready"

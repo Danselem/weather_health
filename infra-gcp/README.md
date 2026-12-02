@@ -2,10 +2,11 @@
 
 Terraform for the Cloud Run deployment of the weather-health API.
 
-> **Live demo:** https://weather-health-587752925399.us-central1.run.app/docs
->
-> The live resources have been imported into Terraform. State lives in
+> **Status: deployed, then retired.** This stack ran live during the demo and
+> was destroyed with `make gcp-destroy CONFIRM=gcp-demo`. The resources were
+> managed here (imported, then destroyed), with state in
 > `gs://scenic-dynamo-447811-m9-tfstate` under `weather-health/prod`.
+> Recreate it with `make gcp-bootstrap && make gcp-deploy`.
 
 ## Architecture
 
