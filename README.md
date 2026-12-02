@@ -348,6 +348,7 @@ Rollback:
 ## Documentation
 
 - [Project write-up](docs/blog.md)
+- [How this is described](docs/POSITIONING.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Screenshot index](docs/SCREENSHOTS.md)
 - [Runbook](docs/RUNBOOK.md)
