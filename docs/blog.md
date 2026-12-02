@@ -19,6 +19,18 @@ how I fixed it, and what I would do next.
 | Question | Answer |
 |---|---|
 | Task | 11-class disease classification from weather and symptom features |
+| Honest conclusion | The model learns symptoms, not weather; 0.98 accuracy measures dataset construction |
+| What is actually being demonstrated | A drift gate that separates drift from thin data, a retrain loop that cannot auto-deploy, and a reproducible delivery path |
+| Live demo | [Demo UI](https://weather-health-587752925399.us-central1.run.app/demo) |
+
+### Ceiling, not achievement
+
+The dataset is deterministic by construction, so these numbers are the ceiling
+on a lookup problem, not evidence of modelling skill. They are reported for
+completeness.
+
+| Metric | Value |
+|---|---|
 | Held-out accuracy | **0.9789** |
 | Held-out macro F1 | **0.9793** |
 | 5-fold CV accuracy | **0.9794 ± 0.0035** (95% CI 0.9764–0.9825) |
@@ -26,20 +38,26 @@ how I fixed it, and what I would do next.
 | Calibration | Brier **0.0405**, ECE **0.0182** |
 | Weather-only baseline | 0.3761 accuracy / 0.2294 macro F1 |
 | Symptoms-only baseline | 0.9870 accuracy / 0.9880 macro F1 |
-| Honest conclusion | The model learns symptoms, not weather |
-| Live demo | [Demo UI](https://weather-health-587752925399.us-central1.run.app/demo) |
 
-The wiring mattered more than the model:
+Weather adds nothing, and symptoms alone beat the full feature set. The wiring
+is what the project is about.
 
+### What the wiring buys
+
+- A drift gate that distinguishes real drift from thin data: under 300 rows the
+  window reports `insufficient_data` and alerts nobody.
+- A retrain loop that trains, evaluates, and passes the quality gate — then
+  stops. A human merges and deploys.
+- A promotion contract: `lightgbm_best_model@champion` is the only artifact a
+  deployment can read, and training cannot move it by itself.
 - DVC owns data, models, reference data, metrics, and plots.
-- MLflow owns experiments and the `lightgbm_best_model@champion` alias.
+- MLflow owns experiments and the champion alias.
 - FastAPI serves a complete scikit-learn pipeline, not a bare classifier.
 - Predictions and feedback are logged for monitoring.
 - Evidently compares live traffic to a pinned reference.
-- Grafana shows drift and API/model performance.
 - GitHub Actions gates lint, types, coverage, DVC reproduction, model quality,
   Docker smoke tests, Terraform validation, and security checks.
-- Prefect runs a daily monitoring flow and can trigger a guarded retrain.
+- A daily Cloud Run Job runs the drift gate; Cloud Monitoring emails on failure.
 
 ---
 

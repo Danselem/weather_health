@@ -5,9 +5,15 @@
 [![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-An end-to-end MLOps system for 11-class weather/symptom disease prediction:
-data versioning, reproducible training, champion promotion, containerized
-serving, prediction logging, drift monitoring, and a guarded retrain loop.
+An end-to-end MLOps platform, demonstrated on a deliberately easy model: data
+versioning, a reproducible training pipeline, a champion promotion contract,
+containerized serving, prediction logging, a drift gate with a low-sample
+guard, and a retrain loop that cannot ship without a human.
+
+The task is 11-class weather/symptom disease classification. The model is a
+**stand-in** — the dataset is synthetic and symptom-driven, so its accuracy
+measures dataset construction, not modelling skill. The loop around the model
+is the artifact. Jump to [The model is a stand-in](#the-model-is-a-stand-in).
 
 **Live demo:** [Demo UI](https://weather-health-587752925399.us-central1.run.app/demo) · [Swagger](https://weather-health-587752925399.us-central1.run.app/docs)
 
@@ -17,26 +23,59 @@ instances; monitoring can read the same store.
 
 **Author:** Daniel Egbo ([@Danselem](https://github.com/Danselem))
 
-> **Scientific framing:** the dataset is synthetic and symptom-driven. The model
-> is a pipeline demonstration, not a clinical tool. Weather-only features reach
-> 37.6% accuracy; symptoms-only reach 98.7%. See [docs/MODEL_CARD.md](docs/MODEL_CARD.md)
-> and [docs/DATA_CARD.md](docs/DATA_CARD.md).
+> **Why synthetic data?** Because it makes drift injectable. A deterministic
+> label function lets the demo produce a controlled distribution shift on
+> demand, which is exactly what a drift gate needs in order to be shown
+> failing and then recovering. Real data does not give you that control. The
+> cost is that no accuracy number here is evidence of predictive skill.
 
 ---
 
-## At a glance
+## The loop
 
-| Area | Result |
-|---|---|
-| Held-out test accuracy | **0.9789** |
-| Held-out test macro F1 | **0.9793** |
-| 5-fold CV accuracy | **0.9794 ± 0.0035** (95% CI 0.9764–0.9825) |
-| 5-fold CV macro F1 | **0.9790 ± 0.0041** (95% CI 0.9754–0.9826) |
-| Calibration | Brier **0.0405**, ECE **0.0182** |
-| Weather-only baseline | 0.3761 accuracy / 0.2294 macro F1 |
-| Symptoms-only baseline | 0.9870 accuracy / 0.9880 macro F1 |
-| Age accuracy gap | 0.0248 |
-| Gender accuracy gap | 0.0019 |
+```text
+dvc repro → quality gate → @champion → container → /predict
+   → prediction log → Evidently drift → gate → guarded retrain (human merges)
+```
+
+Three properties carry the project, and each is exercised rather than asserted:
+
+1. **A deployment never promotes itself.** Training registers a run; promotion
+   is an explicit `@champion` alias move; the deploy step reads that alias.
+   Nothing in the training path can reach production on its own.
+2. **The drift gate distinguishes drift from thin data.** A window under 300
+   rows returns `insufficient_data` and alerts nobody. A real shift is judged
+   on dataset drift share, not on any single noisy column.
+3. **Retraining cannot ship without a human.** Repeated drift opens a retrain
+   PR that trains, evaluates, and passes the quality gate — then stops. A
+   person merges and deploys.
+
+---
+
+## The model is a stand-in
+
+The dataset is deterministic by construction: every cleaned feature combination
+maps to exactly one label. Accuracy is therefore close to tautological, and the
+ablation shows why:
+
+| Feature set | Accuracy | Macro F1 |
+|---|---:|---:|
+| Weather only | 0.3761 | 0.2294 |
+| Symptoms only | 0.9870 | 0.9880 |
+| Full | 0.9799 | 0.9788 |
+
+Weather contributes nothing, and symptoms alone beat the full feature set — so
+the model learns symptom lookup, not weather-driven disease.
+
+For completeness: held-out test accuracy 0.9789, macro F1 0.9793, 5-fold CV
+0.9794 ± 0.0035. Those numbers are reported, not claimed.
+
+What survives the ablation is methodology: a test set scored exactly once,
+cross-validated confidence intervals, calibration, and slice reporting —
+documented in [docs/MODEL_CARD.md](docs/MODEL_CARD.md) and
+[docs/DATA_CARD.md](docs/DATA_CARD.md). A real weather→disease claim needs
+incidence data rather than symptom labels; that is the first item on the
+[roadmap](docs/blog.md#what-i-would-do-next).
 
 ---
 
@@ -54,8 +93,9 @@ flowchart LR
     Image --> API[FastAPI]
     API --> Store[(Prediction store)]
     Store --> Evidently[Evidently drift]
-    Evidently --> Grafana[Grafana]
-    Evidently -->|alert| Webhook[Slack / webhook]
+    Scheduler[Cloud Scheduler 06:00 UTC] --> Evidently
+    Evidently --> Dashboard[/monitoring]
+    Evidently -->|alert| Alert[Cloud Monitoring email]
     Evidently -->|repeated failure| Retrain[Guarded retrain]
     Retrain --> MLflow
 ```

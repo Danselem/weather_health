@@ -25,6 +25,17 @@ experiment tracking, validation, evaluation, serving, and monitoring. It is
 - Known property: every cleaned feature combination maps to exactly one label;
   the dataset is effectively deterministic by construction.
 
+## What the accuracy does not show
+
+Because the label is a deterministic function of the features, a model can
+recover almost the entire mapping. The number below therefore measures dataset
+construction, not modelling skill. The feature ablation makes this concrete:
+weather-only reaches 0.3761 accuracy, symptoms-only reaches 0.9870, and the full
+feature set lands at 0.9799 — weather contributes nothing.
+
+This card is published so that the evaluation *method* can be inspected, not
+because the score is a scientific result.
+
 ## Evaluation
 
 Held-out test set (20% of cleaned data), stratified. The test set is **not**
@@ -37,6 +48,9 @@ validation split from the training data.
 | Macro precision | 0.9797 |
 | Macro recall | 0.9793 |
 | Macro F1 | 0.9793 |
+
+Read the table as an upper bound on a lookup problem, not as evidence of
+predictive skill.
 
 ### Cross-validation (5-fold stratified, training data)
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Reframed the project as a platform demonstration: the README, blog, and model
+  card now lead with the drift gate, the guarded retrain loop, and the delivery
+  path instead of a headline accuracy that only measures dataset construction.
+- Documented why synthetic data is deliberate: it makes drift injectable.
+
 ## 1.0.1 — Monitoring guardrails and evidence
 
 - Minimum-row guard: windows under `MONITORING_MIN_ROWS=300` report
