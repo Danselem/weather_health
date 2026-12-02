@@ -379,11 +379,12 @@ Rollback:
 
 ## Limitations
 
-- Synthetic, deterministic labels; metrics are optimistic for real data.
+- Synthetic, deterministic labels: the accuracy measures dataset construction,
+  not predictive skill.
 - No external or temporal validation.
-- Weather has little standalone signal; the model is symptom-driven.
+- Weather has no standalone signal in this dataset; the premise is untested.
 - Slice analysis is descriptive, not a formal fairness audit.
-- Alerting and retraining need optional webhook/GitHub secrets.
+- Alerting is live by email; retraining needs optional GitHub secrets.
 - The AWS stack is validated but not deployed.
 - The ALB terminates HTTP only; add ACM/HTTPS and WAF before production.
 
@@ -391,17 +392,19 @@ Rollback:
 
 ## What I would do next
 
-1. **External validation.** Test on a real clinical or public-health dataset and
-   report calibration under shift.
-2. **Temporal evaluation.** Add a time-based split if timestamped data becomes
-   available.
-3. **Fairness audit.** Move beyond descriptive slices to formal subgroup
+1. **Test the weather premise properly.** The current dataset cannot answer
+   whether weather drives disease, because symptoms dominate the label. Move to
+   public ILI surveillance (CDC ILINet or ECDC), forecast incidence from
+   weather, and score it on MAE against a seasonal-naive baseline with a
+   time-based split. That is a forecasting problem, not a classification one.
+2. **Fairness audit.** Move beyond descriptive slices to formal subgroup
    reporting and mitigation.
-4. **HTTPS + WAF.** Add an ACM certificate, HTTPS listener, and WAF to the ALB.
-5. **Real alert delivery.** Wire Slack/PagerDuty and test the retrain dispatch
-   end to end.
-6. **Cost and load testing.** Benchmark ECS autoscaling and set budget alarms.
-7. **Model monitoring on labels.** Expand performance monitoring from feedback
+3. **HTTPS + WAF.** Add an ACM certificate and WAF to the AWS reference stack.
+4. **Alert routing.** Email is live; add Slack/PagerDuty routing and test the
+   retrain dispatch end to end.
+5. **Cost and load.** Benchmark Cloud Run autoscaling against the Locust profile
+   and hold the budget alarm at the current threshold.
+6. **Model monitoring on labels.** Expand performance monitoring from feedback
    to delayed-label cohorts.
 
 ---

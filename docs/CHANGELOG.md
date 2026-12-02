@@ -6,6 +6,8 @@
   card now lead with the drift gate, the guarded retrain loop, and the delivery
   path instead of a headline accuracy that only measures dataset construction.
 - Documented why synthetic data is deliberate: it makes drift injectable.
+- Replaced the "find a real clinical dataset" roadmap item with ILI surveillance
+  forecasting scored against a seasonal-naive baseline.
 
 ## 1.0.1 — Monitoring guardrails and evidence
 

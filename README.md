@@ -348,20 +348,24 @@ Rollback:
 
 ## Limitations
 
-- Synthetic, deterministic labels; metrics are optimistic for real data.
+- Synthetic, deterministic labels. The accuracy measures dataset construction,
+  not predictive skill.
 - No external or temporal validation.
-- Full feature set is slightly worse than symptoms-only; weather may add noise.
-- Alert delivery and retraining require optional secrets/webhooks.
+- The ablation shows weather adds nothing; symptoms alone beat the full feature
+  set, so the weather premise is untested by this dataset.
+- Alert delivery is email only; retraining requires optional secrets/webhooks.
 - AWS stack is validated but not applied in this repository.
 - The live GCP demo (Cloud Run + Cloud SQL) incurs cost; run
   `make gcp-destroy CONFIRM=gcp-demo` when you are done.
 
 ## Roadmap
 
-- External validation on a real/public clinical dataset.
+- **Test the weather premise properly.** Forecast public ILI incidence
+  (CDC ILINet or ECDC) from weather, scored on MAE against a seasonal-naive
+  baseline with a time-based split.
 - Formal fairness audit and calibration under distribution shift.
 - HTTPS listener + WAF for the ALB.
-- Cost/performance benchmark for ECS autoscaling.
+- Cost/performance benchmark for Cloud Run autoscaling.
 
 ---
 
