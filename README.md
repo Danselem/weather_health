@@ -23,7 +23,7 @@ the artifact.
 > accuracy number here is evidence of predictive skill.
 
 **Deployment:** Cloud Run + Cloud SQL, deployed and later retired — [see the record](#deployed-demo-retired)
-**Walkthrough:** [demo.mp4](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4)
+**Walkthrough:** [watch the 6-minute demo](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4)
 
 **Contents:** [Loop](#the-loop) · [Architecture](#architecture) · [Model](#the-model-is-a-stand-in) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Tracking](#experiment-tracking) · [Evidence](#deployed-demo-retired) · [Docs](#documentation)
 
@@ -180,7 +180,12 @@ It was deployed to exercise the full loop under real network conditions, then
 recorded, screenshotted, and torn down with `make gcp-destroy CONFIRM=gcp-demo`
 to stop billing. **Nothing is live now.**
 
-Evidence: [screenshots](docs/SCREENSHOTS.md) · [walkthrough](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4)
+<video src="https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4" controls preload="metadata" width="720"></video>
+
+*If the player does not load, [open the walkthrough](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4) — it streams instead
+of downloading.*
+
+Evidence: [screenshots](docs/SCREENSHOTS.md) · walkthrough below
 
 Recreate it in your own project:
 

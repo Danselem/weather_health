@@ -10,7 +10,7 @@ This is the story of rebuilding the project from a collection of scripts into a
 reproducible, monitored MLOps system: what the numbers actually say, what broke,
 how I fixed it, and what I would do next.
 
-**Deployment:** Cloud Run + Cloud SQL, retired after the evidence was captured · [walkthrough](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4)
+**Deployment:** Cloud Run + Cloud SQL, retired after the evidence was captured · [walkthrough](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4)
 
 ---
 
@@ -443,7 +443,7 @@ Key artifacts:
 ## Links
 
 - Repository: https://github.com/Danselem/weather_health
-- Walkthrough: https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4
+- Walkthrough: https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4
 - Experiments: https://dagshub.com/Danselem/weather_health/experiments
 - CI: https://github.com/Danselem/weather_health/actions
 

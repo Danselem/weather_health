@@ -81,5 +81,5 @@ without context and cannot be defended.
 - [Model card](MODEL_CARD.md) — metrics and what they do not show
 - [Blog](blog.md) — the rebuild story and the failure modes
 - [Screenshot index](SCREENSHOTS.md) — deployed evidence
-- [Walkthrough](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4)
+- [Walkthrough](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4)
 - [Architecture](ARCHITECTURE.md) — GCP topology (retired) and AWS reference

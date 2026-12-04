@@ -4,7 +4,7 @@
 
 | Asset | Evidence |
 |---|---|
-| [`demo.mp4`](https://github.com/Danselem/weather_health/releases/download/v1.0.1/demo.mp4) | Full 6-minute walkthrough of the deployed demo (release asset) |
+| [`demo.mp4`](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4) | Full 6-minute walkthrough of the deployed demo (streams inline) |
 
 ## Deployed product (retired)
 
