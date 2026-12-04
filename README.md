@@ -180,10 +180,10 @@ It was deployed to exercise the full loop under real network conditions, then
 recorded, screenshotted, and torn down with `make gcp-destroy CONFIRM=gcp-demo`
 to stop billing. **Nothing is live now.**
 
-<video src="https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4" controls preload="metadata" width="720"></video>
+[![Walkthrough preview](images/demo-preview.gif)](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4)
 
-*If the player does not load, [open the walkthrough](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4) — it streams instead
-of downloading.*
+*Click the preview to play the full 6-minute walkthrough. It streams in the
+browser rather than downloading.*
 
 Evidence: [screenshots](docs/SCREENSHOTS.md) · walkthrough below
 

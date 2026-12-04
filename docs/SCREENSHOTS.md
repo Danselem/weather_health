@@ -4,7 +4,8 @@
 
 | Asset | Evidence |
 |---|---|
-| [`demo.mp4`](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4) | Full 6-minute walkthrough of the deployed demo (streams inline) |
+| [`demo.mp4`](https://cdn.jsdelivr.net/gh/Danselem/weather_health@main/docs/assets/demo.mp4) | Full 6-minute walkthrough (streams in the browser) |
+| [`demo-preview.gif`](../images/demo-preview.gif) | 16-second preview of the prediction flow |
 
 ## Deployed product (retired)
 
